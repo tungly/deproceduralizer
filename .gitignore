@@ -18,6 +18,7 @@ md_regulations_complete.json
 md_regulations_from_cache.json
 data/md_scraped_data/
 data/md_individual_regulations/
+data/md_comar_xml/
 ny_statutes_complete.json
 rcny_regulations_complete.json
 nyc_health_code_complete.json

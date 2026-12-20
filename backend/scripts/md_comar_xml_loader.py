@@ -21,7 +21,9 @@ Compared with md_regulations_scraper (Cornell LII), this loader:
     so there is no breadcrumb or URL parsing and no "[Effective until]"
     version pages to resolve: the codified XML is the text in effect for the
     publication
-  - produces deterministic source_index values (sorted by citation)
+  - keeps each citation's source_index across loads (comar_source_index.json),
+    so a regulation added or removed in a new publication does not shift
+    the others onto different database rows
 
 Output is the same record shape md_regulations_scraper produces, written to
 the same cache file, so steps 3-4 of the shared pipeline (individual files,
@@ -55,7 +57,7 @@ import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterator, Optional
+from typing import Optional
 from xml.etree import ElementTree as ET
 
 from config import DATA_DIR, MD_SCRAPED_DATA_DIR
@@ -70,6 +72,8 @@ SITE_URL = "https://regs.maryland.gov"
 COMAR_PATH = "us/md/exec/comar"
 DEFAULT_CHECKOUT_DIR = DATA_DIR / "md_comar_xml"
 SOURCE_INFO_FILE = MD_SCRAPED_DATA_DIR / "comar_xml_source.json"
+# citation -> source_index for every citation ever loaded; never shrinks, so numbers are never reused
+SOURCE_INDEX_FILE = MD_SCRAPED_DATA_DIR / "comar_source_index.json"
 
 NS = "{https://open.law/schemas/library}"
 XI_INCLUDE = "{http://www.w3.org/2001/XInclude}include"
@@ -348,18 +352,26 @@ def _record(*, citation: str, level: str, title: str, content: str, hierarchy: d
     return record
 
 
-def parse_comar(source_root: Path, scope: list[str], commit: Optional[str] = None) -> list[dict]:
+def parse_comar(source_root: Path, scope: list[str], commit: Optional[str] = None,
+                known_indices: Optional[dict[str, int]] = None) -> list[dict]:
     """Parse the scoped part of a law-xml-codified checkout into regulation records.
 
     Records come out in citation order with source_index and
-    parent_source_index set.
+    parent_source_index set. A citation in known_indices keeps that
+    source_index; a new citation gets the next number above all known ones.
     """
     comar_dir = source_root / COMAR_PATH
     records: list[dict] = []
     index_by_citation: dict[str, int] = {}
+    known_indices = known_indices or {}
+    next_index = max(known_indices.values(), default=-1) + 1
 
     def add(record: dict, parent_citation: Optional[str]) -> None:
-        record["source_index"] = len(records)
+        nonlocal next_index
+        index = known_indices.get(record["citation"])
+        if index is None:
+            index, next_index = next_index, next_index + 1
+        record["source_index"] = index
         record["parent_source_index"] = index_by_citation.get(parent_citation)
         index_by_citation[record["citation"]] = record["source_index"]
         records.append(record)
@@ -453,12 +465,10 @@ def parse_comar(source_root: Path, scope: list[str], commit: Optional[str] = Non
     return records
 
 
-def iter_chapter_files(source_root: Path) -> Iterator[Path]:
-    """All chapter XML files present in a checkout (used by tests and diagnostics)."""
-    comar_dir = source_root / COMAR_PATH
-    for path in sorted(comar_dir.glob("*/*/*.xml")):
-        if path.name != "index.xml":
-            yield path
+def unmatched_scope(records: list[dict], scope: list[str]) -> list[str]:
+    """Scope prefixes with no regulation in the load: renumbered by DSD, or missing from the checkout."""
+    cites = [r["citation"] for r in records if r["hierarchy_level"] == "section"]
+    return [p for p in scope if not any(c == p or c.startswith(p + ".") for c in cites)]
 
 
 # =============================================================================
@@ -493,7 +503,8 @@ class XMLPipeline(FullPipeline):
             root = self.checkout_dir
         print(f"Source: {ref} (commit {commit or 'unknown'})")
 
-        records = parse_comar(root, self.scope, commit=commit)
+        known = json.loads(SOURCE_INDEX_FILE.read_text()) if SOURCE_INDEX_FILE.exists() else {}
+        records = parse_comar(root, self.scope, commit=commit, known_indices=known)
         counts = {}
         for r in records:
             counts[r["hierarchy_level"]] = counts.get(r["hierarchy_level"], 0) + 1
@@ -513,6 +524,8 @@ class XMLPipeline(FullPipeline):
                 "records": len(records),
                 "license": "CC-BY-NC-SA 4.0 for 180 days after publication, then CC0 1.0 (see license.md in the source repo)",
             }, f, indent=2)
+        SOURCE_INDEX_FILE.write_text(json.dumps(
+            {**known, **{r["citation"]: r["source_index"] for r in records}}, indent=2, sort_keys=True))
         print(f"Saved to {self.cache_file}")
         return records
 
@@ -521,11 +534,20 @@ class XMLPipeline(FullPipeline):
         if not records:
             print("No records parsed")
             return False
+        missing = unmatched_scope(records, self.scope)
+        if missing:
+            print(f"No regulations found for scope prefixes: {', '.join(missing)}")
+            print("They were renumbered or are missing from the checkout. Update "
+                  "HOUSING_CONSTRUCTION_SCOPE or the checkout before loading the database: "
+                  "step 4 deletes MD documents that are not in this load.")
         if not self.step3_create_individual_files():
             return False
         if skip_db:
             print("\n[SKIPPED] Step 4: Database migration (--skip-db flag)")
             return True
+        if missing:
+            print("\n[STOPPED] Step 4: Database migration (scope prefixes not found)")
+            return False
         return self.step4_migrate_to_database()
 
 

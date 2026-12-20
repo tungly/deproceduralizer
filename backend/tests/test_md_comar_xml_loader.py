@@ -263,3 +263,34 @@ class TestFetchHelpers:
         monkeypatch.setattr(loader, "_git", lambda *args, cwd=None: "")
         with pytest.raises(RuntimeError):
             loader.latest_publication_ref()
+
+
+class TestStableSourceIndex:
+    def test_new_regulation_does_not_shift_others(self, comar_tree, records):
+        known = {r["citation"]: r["source_index"] for r in records}
+        # a new publication inserts a regulation early in citation order
+        chapter = comar_tree / "us/md/exec/comar/09/12/51.xml"
+        chapter.write_text(chapter.read_text(encoding="utf-8").replace(
+            "<section>", "<section><prefix>Regulation</prefix><num>.00-1</num>"
+            "<heading>New.</heading><text>Inserted text.</text><annotations/></section><section>", 1),
+            encoding="utf-8")
+        reloaded = _by_citation(loader.parse_comar(comar_tree, SCOPE, commit="abc123", known_indices=known))
+        assert {c: reloaded[c]["source_index"] for c in known} == known
+        assert reloaded["09.12.51.00-1"]["source_index"] == max(known.values()) + 1
+        assert reloaded["09.12.51.00-1"]["parent_source_index"] == known["09.12.51"]
+        assert reloaded["26.16.02.02"]["parent_source_index"] == known["26.16.02"]
+
+
+class TestScopeGuard:
+    def test_unmatched_scope(self, records):
+        assert loader.unmatched_scope(records, SCOPE) == []
+        assert loader.unmatched_scope(records, SCOPE + ["09.12.99", "34.03"]) == ["09.12.99", "34.03"]
+
+    def test_run_stops_before_db_when_scope_missing(self, records, monkeypatch):
+        pipeline = loader.XMLPipeline(scope=SCOPE + ["34.03"])
+        monkeypatch.setattr(pipeline, "load_xml", lambda: records)
+        monkeypatch.setattr(pipeline, "step3_create_individual_files", lambda: True)
+        monkeypatch.setattr(pipeline, "step4_migrate_to_database",
+                            lambda: pytest.fail("step 4 must not run"))
+        assert pipeline.run(skip_db=False) is False
+        assert pipeline.run(skip_db=True) is True

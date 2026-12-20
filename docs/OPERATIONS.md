@@ -61,7 +61,8 @@ cd backend && python -m scripts.md_comar_xml_loader --ref publication/2026-12-10
 - Same scope (`HOUSING_CONSTRUCTION_SCOPE`) and record shape as the Cornell scraper: ~1,380 regulations plus title/subtitle/chapter containers, written to the same cache file, then steps 3-4 (individual files, DB) as usual
 - Record `url` is the regulation's page on regs.maryland.gov; `scraped_from_url` is the XML file at the exact commit loaded
 - Repealed, vacant and reserved chapters and regulations (`<reason>` in the XML) are skipped; the codified XML is the text in effect for the publication, so there are no "[Effective until …]" versions to resolve
-- `source_index` is assigned in citation order, so reloads are stable. Switching an existing MD database from the Cornell scraper re-keys documents (the upsert key is `jurisdiction, source_index, type`), so reload MD from scratch rather than on top of a Cornell load
+- Each citation keeps its `source_index` across loads, so analyses, notes and bookmarks stay on the right regulation when a new publication adds or removes one. The map lives in `data/md_scraped_data/comar_source_index.json`: keep it with the database, because losing it re-keys every MD document on the next load (the upsert key is `jurisdiction, source_index, type`). For the same reason, switching an existing MD database from the Cornell scraper re-keys documents, so reload MD from scratch rather than on top of a Cornell load
+- If a `HOUSING_CONSTRUCTION_SCOPE` prefix matches no regulation (DSD renumbered it, or the checkout lacks that title), the loader stops before the database step, which would otherwise delete those documents
 - License: CC-BY-NC-SA 4.0 (copyright State of Maryland) for 180 days after publication, then CC0 1.0 (see `license.md` in the source repository)
 
 The Cornell LII scraper is kept as a fallback:

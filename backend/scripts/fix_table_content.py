@@ -124,7 +124,7 @@ def main():
     parser = argparse.ArgumentParser(description="Re-process docs with HTML tables")
     parser.add_argument("--execute", action="store_true", help="Actually update DB (default is dry-run)")
     parser.add_argument("--dry-run", action="store_true", help="Preview only (default)")
-    parser.add_argument("--state", type=str, help="Filter by state (NY, NJ, NYC)")
+    parser.add_argument("--state", type=str, help="Filter by state (NY, NJ, NYC, MD)")
     parser.add_argument("--id", type=int, help="Process a specific document ID")
     args = parser.parse_args()
 

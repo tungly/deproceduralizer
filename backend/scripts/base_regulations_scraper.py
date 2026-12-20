@@ -2,7 +2,7 @@
 Base classes for state regulation scrapers.
 
 Provides shared logic for scraping regulations from Cornell LII.
-State-specific scrapers (NY, NJ) extend these classes and override
+State-specific scrapers (NY, NJ, MD) extend these classes and override
 the abstract methods for state-specific parsing.
 """
 
@@ -300,13 +300,13 @@ class BaseFullPipeline(ABC):
     """
 
     # --- Config properties (set by subclass) ---
-    state_code: str = ''          # 'NY' or 'NJ'
-    state_name: str = ''          # 'New York' or 'New Jersey'
+    state_code: str = ''          # 'NY', 'NJ' or 'MD'
+    state_name: str = ''          # 'New York', 'New Jersey' or 'Maryland'
     scraped_data_dir: Path = None
     individual_dir: Path = None
     cache_file: Path = None
     complete_file: Path = None
-    hierarchy_prefix: str = ''    # 'nycrr' or 'njac'
+    hierarchy_prefix: str = ''    # 'nycrr', 'njac' or 'comar'
 
     # Hierarchy fields to include in individual files (set by subclass)
     hierarchy_fields: list[str] = []

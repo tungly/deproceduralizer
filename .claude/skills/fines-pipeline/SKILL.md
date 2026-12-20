@@ -25,7 +25,7 @@ Regex-first scanner that finds monetary charges in regulations and guidance, the
 
 | Flag | Description |
 |------|-------------|
-| `--state` | Jurisdiction code (ny, nj, nyc) — required |
+| `--state` | Jurisdiction code (ny, nj, nyc, md) — required |
 | `--batch` | Use Anthropic Batch API (50% savings, async) |
 | `--process-batch ID` | Process completed batch results |
 | `--poll` | Poll for pending batch status |

@@ -1973,7 +1973,7 @@ import { BarrierPipelineComposer } from '@/components/prompts';
 
 ### DocumentSearchSelector
 
-Debounced search typeahead for regulatory sections. Includes jurisdiction toggle (NY/NJ/NYC) and displays selected document.
+Debounced search typeahead for regulatory sections. Includes jurisdiction toggle (enabled jurisdictions: NY/NJ/NYC/MD) and displays selected document.
 
 ### BarrierComposedPromptViewer
 
@@ -3291,7 +3291,7 @@ Props:
 | Prop | Type | Description |
 |------|------|-------------|
 | `term` | `AggregatedTerm` | Aggregated term with normalizedTerm, displayTerm, variantCount, previewDefinition, scopeLevels |
-| `jurisdiction` | `JurisdictionCode` | Jurisdiction code ('ny' or 'nj') for fetching definitions |
+| `jurisdiction` | `JurisdictionCode` | Jurisdiction code ('ny', 'nj', 'nyc', or 'md') for fetching definitions |
 
 ### DefinitionsList
 

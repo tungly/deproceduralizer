@@ -30,7 +30,7 @@ export const incorporationsByReference = pgTable('incorporations_by_reference', 
   termMatched: varchar('term_matched', { length: 255 }),      // which pattern matched
   context: text('context').notNull(),                         // full snippet for context
   llmConfirmed: boolean('llm_confirmed').default(false),      // true = confirmed IBR
-  jurisdiction: varchar('jurisdiction', { length: 3 }).notNull(),           // 'NY', 'NJ', or 'NYC'
+  jurisdiction: varchar('jurisdiction', { length: 3 }).notNull(),           // 'NY', 'NJ', 'NYC', or 'MD'
   url: text('url').notNull(),                                 // source URL
 
   // Review workflow (matching compliance_issues pattern)

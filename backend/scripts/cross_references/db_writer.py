@@ -44,7 +44,7 @@ def write_to_database(
 
     Args:
         results: List of DocumentExtractionResult objects from extraction
-        jurisdiction: Jurisdiction code ('NY', 'NJ', or 'NYC')
+        jurisdiction: Jurisdiction code ('NY', 'NJ', 'NYC', or 'MD')
         dry_run: If True, don't actually write to database (just report stats)
 
     Returns:
@@ -201,7 +201,7 @@ def get_cross_reference_stats(jurisdiction: str = None) -> Dict[str, Any]:
     Get statistics about cross-references in the database.
 
     Args:
-        jurisdiction: Optional jurisdiction filter ('NY', 'NJ', or 'NYC')
+        jurisdiction: Optional jurisdiction filter ('NY', 'NJ', 'NYC', or 'MD')
 
     Returns:
         Dict with stats: total, resolved, unresolved, by_type

@@ -69,7 +69,7 @@ async def run_fines_extraction(
 
     Args:
         units: All tracked units (will filter to fines_fees_penalties)
-        jurisdiction: Jurisdiction code (NY, NJ, NYC)
+        jurisdiction: Jurisdiction code (NY, NJ, NYC, MD)
 
     Returns:
         Number of fines records saved to dedicated table

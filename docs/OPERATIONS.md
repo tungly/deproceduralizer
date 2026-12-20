@@ -561,7 +561,7 @@ python3 -m scripts.research_pipeline.cli --state ny --all-issues --summaries-onl
 python3 -m scripts.research_pipeline.cli --state ny --issue mail_only --summaries-only --execute --title 18
 python3 -m scripts.research_pipeline.cli --state ny --all-issues --summaries-only --execute --source guidance --agency OCFS
 
-# All jurisdictions (loops NY, NJ, NYC)
+# All jurisdictions (loops NJ, NY, NYC, MD)
 python3 -m scripts.research_pipeline.cli --state dangerously-run-all --all-issues --summaries-only --execute --limit all --global-limit no-limit
 ```
 
@@ -629,7 +629,7 @@ python backend/scripts/fines_scanner.py --state ny --include-guidance --dry-run
 
 | Flag | Description |
 |------|-------------|
-| `--state` | Jurisdiction (ny, nj, nyc) — required |
+| `--state` | Jurisdiction (ny, nj, nyc, md) — required |
 | `--include-guidance` | Also scan guidance_documents table |
 | `--batch` | Submit to Anthropic Batch API (50% cheaper) |
 | `--poll <id>` | Poll batch until complete, then process + save |

@@ -525,7 +525,7 @@ def link_definitions_to_documents(
     connection timeouts during long-running operations.
 
     Args:
-        jurisdiction: Filter by jurisdiction (NY, NJ, or NYC)
+        jurisdiction: Filter by jurisdiction (NY, NJ, NYC, or MD)
         definition_ids: Specific definition IDs to process
         force: If True, reprocess even if already linked
         batch_size: Number of occurrences to insert at a time
@@ -807,7 +807,7 @@ def link_new_definitions(
 
     Args:
         doc_ids: Document IDs that were just processed (to scope the linking)
-        jurisdiction: Jurisdiction filter (NY, NJ, or NYC)
+        jurisdiction: Jurisdiction filter (NY, NJ, NYC, or MD)
 
     Returns:
         Number of links created

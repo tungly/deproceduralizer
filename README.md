@@ -7,7 +7,7 @@ Built with support from the **Recoding America Fund**.
 > [!WARNING]
 > This project is under active development and is provided as-is. We are not accepting any new issues or pull requests at this time.
 
-`States: NY | NJ | NYC` · `Next.js 16` · `Python 3.10+` · `Deployed on Vercel`
+`States: NY | NJ | NYC | MD` · `Next.js 16` · `Python 3.10+` · `Deployed on Vercel`
 
 ## Code of Conduct
 
@@ -51,7 +51,7 @@ The result is an interactive web application where policy reviewers can browse r
 - **Fines, fees & penalties extraction** — LLM structured extraction of monetary charges (amount, who pays, responsible agency, violation) from regulations and guidance, with post-scan enrichment for activity domain, estimated annual payers, and verbatim justification quotes
 - **Post-pipeline enrichments** — multi-label topic tagging on Barrier findings (50-topic taxonomy), guidance audience classification (direction/expertise/target roles), and other Batch-API enrichments that layer on top of core pipeline output
 - **Hierarchical summarization** — bottom-up summaries from sections through subchapters, chapters, parts, and titles using Anthropic Batch API
-- **Multi-jurisdiction support** — New York State (NYCRR), New Jersey (NJAC), and New York City (RCNY + Charter/Admin Code) with extensible scraper architecture
+- **Multi-jurisdiction support** — New York State (NYCRR), New Jersey (NJAC), New York City (RCNY + Charter/Admin Code), and Maryland (COMAR, housing and construction) with extensible scraper architecture
 - **Guidance documents** — sub-regulatory ADMs, LCMs, INFs, GIS, TSBs imported from the `nys-documents` catalog; a dedicated multi-step pipeline classifies them, detects supersedure chains, extracts cross-references to NYCRR and other guidance, and runs the same compliance scans as formal regulations
 - **Human review workflow** — review queues with keyboard navigation, status tracking, priority assignment, and reviewer notes
 - **Developer mode** — implementation tracking, developer assignment, and resolution status for reviewed findings
@@ -64,11 +64,11 @@ The result is an interactive web application where policy reviewers can browse r
 ## Architecture
 
 ```
-Cornell Law Website (Regulations + Statutes)
+Cornell Law Website (Regulations + Statutes) · Maryland official COMAR XML
         ↓
-    Scraper Scripts (ny/nj_regulations_scraper.py, ny_statutes.py)
+    Scraper Scripts (ny/nj/md_regulations_scraper.py, ny_statutes.py, md_comar_xml_loader.py)
         ↓
-    JSON cache (data/scraped_data/, data/nj_scraped_data/)
+    JSON cache (data/scraped_data/, data/nj_scraped_data/, data/md_scraped_data/)
         ↓
     [Built-in: migrate_regulations_to_db() + refresh_all_stats()]
         ↓
@@ -223,6 +223,8 @@ deproceduralizer/
 │   └── scripts/                          # Analysis pipeline scripts
 │       ├── ny_regulations_scraper.py     # NY scraper (includes DB migration)
 │       ├── nj_regulations_scraper.py     # NJ scraper (includes DB migration)
+│       ├── md_comar_xml_loader.py        # MD loader from official COMAR XML (includes DB migration)
+│       ├── md_regulations_scraper.py     # MD Cornell scraper, fallback (includes DB migration)
 │       ├── scan_compliance_issues.py     # Regex compliance issue scanner
 │       ├── batch_definitions.py          # Batch definition extraction
 │       ├── ibr_scanner.py                # Incorporation by reference scanner
@@ -510,6 +512,7 @@ python scripts/generate_prompt_types.py
 | New York (NY) | NYCRR (23 titles) | ~60,000 sections | NY Consolidated Laws (OpenLegislation API) |
 | New Jersey (NJ) | NJAC | ~61,000 documents | NJ Statutes |
 | New York City (NYC) | RCNY | sub-state | NYC Charter + Administrative Code |
+| Maryland (MD) | COMAR (housing and construction scope) | ~1,400 regulations | — |
 
 In addition to the regulatory corpora above, the database holds a **guidance documents** corpus of ADMs, LCMs, INFs, GIS, TSBs, and similar sub-regulatory directives imported from the `nys-documents` catalog. Guidance is analyzed by the same downstream pipelines (compliance scan, fines extraction, Barrier burden analysis).
 
@@ -523,6 +526,8 @@ Every scraper reads from a public source, and that source's terms apply to anyth
 | NJ regulations (NJAC) | [Cornell Legal Information Institute](https://www.law.cornell.edu/regulations/new-jersey) | `backend/scripts/nj_regulations_scraper.py` |
 | NY Consolidated Laws | [NY Senate Open Legislation API](https://legislation.nysenate.gov/) | `backend/scripts/ny_statutes.py` |
 | NJ statutes | [NJ Legislature bulk statutes file](https://pub.njleg.gov/statutes/) | `backend/scripts/nj_statutes.py` |
+| MD regulations (COMAR) | [Maryland Division of State Documents, official XML](https://github.com/maryland-dsd/law-xml-codified) (CC-BY-NC-SA 4.0 for 180 days after publication, then CC0) | `backend/scripts/md_comar_xml_loader.py` |
+| MD regulations (COMAR), fallback | [Cornell Legal Information Institute](https://www.law.cornell.edu/regulations/maryland) | `backend/scripts/md_regulations_scraper.py` |
 | NYC Rules (RCNY) and Health Code | [American Legal Publishing](https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-1), manual export | `backend/scripts/rcny_parser.py`, `backend/scripts/health_code_parser.py` |
 | NYC Charter and Administrative Code | American Legal Publishing, manual export | `backend/scripts/nyc_statutes.py` |
 | NY agency guidance documents | `nys-documents`, a separate scraping repo | `backend/scripts/guidance_pipeline/` |

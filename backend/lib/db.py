@@ -317,7 +317,7 @@ def get_filtered_documents(
     Query regulatory_documents with hierarchy filters.
 
     Args:
-        jurisdiction: 'NY', 'NJ', or 'NYC'
+        jurisdiction: 'NY', 'NJ', 'NYC', or 'MD'
         title: Filter by nycrr_title/njac_title/rcny_title
         chapter: Filter by nycrr_chapter/njac_chapter
         subchapter: Filter by nycrr_subchapter/njac_subchapter

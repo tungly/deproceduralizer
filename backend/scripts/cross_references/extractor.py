@@ -199,7 +199,7 @@ class ReferenceExtractor:
             document_id: Database ID of source document
             title: Document title
             content: Full text content
-            state: State code ('NY' or 'NJ')
+            state: State code ('NY', 'NJ', 'NYC', or 'MD')
             citation: Optional citation string for the document
             source_context: Optional hierarchy context for resolving short-form refs
 

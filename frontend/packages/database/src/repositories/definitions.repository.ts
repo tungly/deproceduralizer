@@ -2667,7 +2667,7 @@ export class DefinitionsRepository extends BaseRepository {
    * 3. Appear in the same documents via occurrences (shared_occurrence)
    *
    * Returns edges with weight based on connection strength.
-   * @param jurisdiction - JurisdictionCode ('NY' or 'NJ')
+   * @param jurisdiction - JurisdictionCode ('ny', 'nj', 'nyc', or 'md')
    * @param limit - Max edges to return (default 500)
    */
   async getDefinitionGraph(
@@ -2864,7 +2864,7 @@ export class DefinitionsRepository extends BaseRepository {
   /**
    * Get top definitions by occurrence count (hub definitions).
    * These are the most connected/referenced definitions in the corpus.
-   * @param jurisdiction - JurisdictionCode ('NY' or 'NJ')
+   * @param jurisdiction - JurisdictionCode ('ny', 'nj', 'nyc', or 'md')
    * @param limit - Max definitions to return (default 20)
    * @param titleFilter - Optional title number to filter by (e.g., "11" for NY, "8" for NJ)
    */
@@ -2956,7 +2956,7 @@ export class DefinitionsRepository extends BaseRepository {
   /**
    * Get scope level flow matrix for chord diagram.
    * Shows how definitions flow from source scope levels to target scope levels.
-   * @param jurisdiction - JurisdictionCode ('NY' or 'NJ')
+   * @param jurisdiction - JurisdictionCode ('ny', 'nj', 'nyc', or 'md')
    */
   async getScopeLevelFlows(jurisdiction: JurisdictionCode): Promise<ScopeLevelFlow[]> {
     const jurisdictionPattern = sourceUrlPattern(jurisdiction);
@@ -2992,7 +2992,7 @@ export class DefinitionsRepository extends BaseRepository {
   /**
    * Get definition hierarchy data for edge bundling visualization.
    * Builds a tree of titles → chapters → parts → sections with definitions at leaves.
-   * @param jurisdiction - JurisdictionCode ('NY' or 'NJ')
+   * @param jurisdiction - JurisdictionCode ('ny', 'nj', 'nyc', or 'md')
    * @param limit - Max definitions per section (default 10)
    */
   async getDefinitionHierarchy(jurisdiction: JurisdictionCode, limit: number = 10): Promise<DefinitionHierarchyNode> {
@@ -3094,7 +3094,7 @@ export class DefinitionsRepository extends BaseRepository {
   /**
    * Get available title numbers for definition filtering.
    * Efficient query that only fetches distinct titles.
-   * @param jurisdiction - JurisdictionCode ('NY' or 'NJ')
+   * @param jurisdiction - JurisdictionCode ('ny', 'nj', 'nyc', or 'md')
    */
   async getAvailableTitles(jurisdiction: JurisdictionCode): Promise<string[]> {
     const jurisdictionPattern = sourceUrlPattern(jurisdiction);

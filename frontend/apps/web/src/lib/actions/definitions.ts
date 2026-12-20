@@ -519,7 +519,7 @@ export async function getDefinitionAnalyticsStats(
  * Get definition network graph edges.
  * Shows relationships between definitions based on shared term, scope, or co-occurrence.
  * Cached for 5 minutes to reduce database load.
- * @param state - JurisdictionCode ('NY' or 'NJ')
+ * @param state - JurisdictionCode ('ny', 'nj', 'nyc', or 'md')
  * @param limit - Max edges to return (default 500)
  * @param titleFilter - Optional title number to filter by
  */
@@ -539,7 +539,7 @@ export async function getDefinitionGraph(
 /**
  * Get top definitions by occurrence count (hub definitions).
  * Cached for 5 minutes to reduce database load.
- * @param state - JurisdictionCode ('NY' or 'NJ')
+ * @param state - JurisdictionCode ('ny', 'nj', 'nyc', or 'md')
  * @param limit - Max definitions to return (default 20)
  * @param titleFilter - Optional title number to filter by
  */
@@ -560,7 +560,7 @@ export async function getTopDefinitions(
  * Get scope level flow matrix for chord diagram visualization.
  * Shows how definitions flow between scope levels.
  * Cached for 5 minutes to reduce database load.
- * @param state - JurisdictionCode ('NY' or 'NJ')
+ * @param state - JurisdictionCode ('ny', 'nj', 'nyc', or 'md')
  */
 export async function getScopeLevelFlows(
   state: JurisdictionCode
@@ -577,7 +577,7 @@ export async function getScopeLevelFlows(
  * Get definition hierarchy data for edge bundling visualization.
  * Builds a tree of titles -> chapters -> parts -> sections with definitions at leaves.
  * Cached for 5 minutes to reduce database load.
- * @param state - JurisdictionCode ('NY' or 'NJ')
+ * @param state - JurisdictionCode ('ny', 'nj', 'nyc', or 'md')
  */
 export async function getDefinitionHierarchy(
   state: JurisdictionCode
@@ -594,7 +594,7 @@ export async function getDefinitionHierarchy(
  * Get available title numbers for definition filtering dropdown.
  * Efficient query that only fetches distinct titles.
  * Cached for 5 minutes to reduce database load.
- * @param state - JurisdictionCode ('NY' or 'NJ')
+ * @param state - JurisdictionCode ('ny', 'nj', 'nyc', or 'md')
  */
 export async function getAvailableTitles(
   state: JurisdictionCode

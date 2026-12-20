@@ -63,7 +63,7 @@ def get_documents(
     Fetch documents from database for processing.
 
     Args:
-        jurisdiction: 'NY', 'NJ', or 'NYC'
+        jurisdiction: 'NY', 'NJ', 'NYC', or 'MD'
         title: Optional title number filter
         limit: Optional max documents to fetch
 
@@ -308,7 +308,7 @@ EXAMPLES:
         "--state",
         required=True,
         choices=VALID_JURISDICTIONS,
-        help="State/jurisdiction to process (NY, NJ, or NYC)"
+        help="State/jurisdiction to process (NY, NJ, NYC, or MD)"
     )
     parser.add_argument(
         "--title",

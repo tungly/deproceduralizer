@@ -259,6 +259,10 @@ class TestFetchHelpers:
         monkeypatch.setattr(loader, "_git", lambda *args, cwd=None: listing)
         assert loader.latest_publication_ref() == "publication/2026-12-10.2026-12-18"
 
+    def test_git_error_includes_git_message(self, tmp_path):
+        with pytest.raises(RuntimeError, match="not a git repository"):
+            loader._git("rev-parse", "HEAD", cwd=tmp_path)
+
     def test_latest_publication_ref_requires_branches(self, monkeypatch):
         monkeypatch.setattr(loader, "_git", lambda *args, cwd=None: "")
         with pytest.raises(RuntimeError):

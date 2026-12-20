@@ -85,9 +85,13 @@ ROOT_NAME = "Code of Maryland Regulations"
 # =============================================================================
 
 def _git(*args: str, cwd: Optional[Path] = None) -> str:
-    result = subprocess.run(
-        ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
-    )
+    try:
+        result = subprocess.run(
+            ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+        )
+    except subprocess.CalledProcessError as e:
+        # capture_output hides git's own message; put it in the error
+        raise RuntimeError(f"git {' '.join(args)} failed: {e.stderr.strip()}") from e
     return result.stdout.strip()
 
 
